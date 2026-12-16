@@ -4,6 +4,14 @@ Tiny scenes while ChatGPT and Gemini respond. A browser extension for Chrome and
 
 等回答的时候，织一行毛线，看一艘帆船，或者和几个人一起跳舞。Wait Knit 在网页显示停止生成按钮时出现，按钮消失时收起。
 
+| Scene | What moves |
+| --- | --- |
+| 慢慢想 · Knit | A strand winds around the spinner while stitches accumulate. |
+| 灵光一闪 · Eruption | Sparks rise and drift. Drag the mountain to reposition it. |
+| 一起摇摆 · Dance | Five dancers pass a kick down the line. |
+| 草地闲聊 · Meadow | Three people take turns speaking under a tree. |
+| 乘风出海 · Sail | A boat pitches with the waves. |
+
 ## Install
 
 1. Download **wait-knit-1.0.0.zip** from [Releases](https://github.com/JupiterGlimpse/wait-knit/releases/latest) and unzip it. Keep that folder.
@@ -25,6 +33,10 @@ The content script runs on chatgpt.com and gemini.google.com. It checks button a
 扩展只在上述两个站点检查按钮属性和输入框位置。偏好保存在浏览器本地。没有后台服务或统计上报，不采集对话。站点更新和界面语言可能影响按钮识别。
 
 ## Build in public
+
+Run `node --test test.mjs` with Node.js 20+ from the repository root. Tests use simulated browser elements and drawing commands. Live-site compatibility depends on the current interface.
+
+The SHA-256 digest for the v1.0.0 release ZIP is `87f7b3fe1efe8f9b6003f914d070e40d95ce61e3ffd79820286c99c62e9e5b53`.
 
 Browser extension first. Next, explore Codex desktop integration. Detailed tool and approval states need explicit events from the host. Track changes in [commits](https://github.com/JupiterGlimpse/wait-knit/commits/main/).
 
