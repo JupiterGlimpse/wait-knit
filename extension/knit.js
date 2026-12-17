@@ -129,7 +129,7 @@ globalThis.mountKnit = function mountKnit(root) {
       landscape=null;
       if(value!=='knit'){
         landscape=mountLandscape(thread.parentNode,()=>active&&!document.hidden&&(manual||!media.matches),
-          value==='snow'?paintSnow:value==='volcano'?paintVolcano:outdoors[value]);
+          value==='volcano'?paintVolcano:outdoors[value]);
         landscape.layer.setAttribute('id','landscape');
         landscape.layer.setAttribute('color',thread.getAttribute('stroke'));
       }

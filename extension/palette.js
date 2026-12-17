@@ -8,15 +8,14 @@ function mountPalette(isDemo,onChange){
   const channels=['R','G','B'];
   const times=popup?[]:[3,5,10,0];
   let seconds=popup||isDemo?0:5, color=chips[0], mode='knit';
-  const modes=['knit','volcano','dance','meadow','sail'];
-  if(!popup)modes.push('snow');
-  panel.innerHTML='<div class="times modes"><button type="button" id="knit">慢慢想</button><button type="button" id="volcano">灵光一闪</button>'+
-    '<button type="button" id="dance">一起摇摆</button><button type="button" id="meadow">草地闲聊</button><button type="button" id="sail">乘风出海</button>'+
-    (popup?'':'<button type="button" id="snow">打雪仗</button>')+'</div>'+
-    '<div id="tones"><header><span id="sample"></span><strong id="material">毛线颜色</strong><output id="hex"></output></header>'+
+  const modes=['knit','volcano','meadow'];
+  panel.innerHTML='<div class="times modes"><button type="button" id="knit">Unwind</button><button type="button" id="volcano">Spark</button>'+
+    '<button type="button" id="meadow">Bloom</button>'+
+    '</div>'+
+    '<div id="tones"><header><span id="sample"></span><strong id="material">Yarn color</strong><output id="hex"></output></header>'+
     '<div class="chips">'+chips.map((c,i)=>'<button type="button" id="chip'+i+'" aria-label="'+c+'" title="'+c+'" style="--yarn:'+c+'"></button>').join('')+'</div>'+
     channels.map(k=>'<label>'+k+'<input type="range" id="'+k+'" aria-label="'+k+'" min="0" max="255"><output id="v'+k+'" for="'+k+'"></output></label>').join('')+
-    '</div>'+(popup?'':'<div class="caption">显示时长</div><div class="times">'+times.map(t=>'<button type="button" id="d'+t+'">'+(t?t+' 秒':'持续')+'</button>').join('')+'</div>');
+    '</div>'+(popup?'':'<div class="caption">Duration</div><div class="times">'+times.map(t=>'<button type="button" id="d'+t+'">'+(t?t+'s':'Always')+'</button>').join('')+'</div>');
   function paint(c,t,reason){
     if(/^#[a-f0-9]{6}$/i.test(c)) color=c;
     if(times.includes(t)) seconds=t;
@@ -33,8 +32,8 @@ function mountPalette(isDemo,onChange){
     chips.forEach((v,i)=>el('chip'+i).setAttribute('aria-pressed',v===color));
     times.forEach(v=>el('d'+v).setAttribute('aria-pressed',v===seconds));
     for(const id of modes) el(id).setAttribute('aria-pressed',id===mode);
-    el('tones').hidden=!['knit','snow'].includes(mode);
-    el('material').textContent=mode==='snow'?'围巾色调':'毛线颜色';
+    el('tones').hidden=mode!=='knit';
+    el('material').textContent='Yarn color';
     onChange({color,seconds,mode},reason);
   }
   let timer;
@@ -64,9 +63,11 @@ function mountPalette(isDemo,onChange){
   };
   window.addEventListener('pagehide',()=>{if(timer)save()});
   function load(value){
-    mode=popup&&(value?.version!==3||!modes.includes(value?.mode))?'volcano':
-      modes.includes(value?.mode)?value.mode:'knit';
-    const selected=location.hash?.slice(1);
+    const migrate=id=>['dance','swim','sail'].includes(id)?'meadow':id;
+    const saved=migrate(value?.mode);
+    mode=popup&&(value?.version!==3||!modes.includes(saved))?'volcano':
+      modes.includes(saved)?saved:'knit';
+    const selected=migrate(location.hash?.slice(1));
     if(isDemo&&modes.includes(selected)){
       mode=selected;
       paint(value?.color,0,'init');

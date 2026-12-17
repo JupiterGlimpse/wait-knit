@@ -1,13 +1,35 @@
 {
   "manifest_version": 3,
   "name": "Wait Knit",
-  "description": "慢慢想，或灵光一闪。为 ChatGPT 和 Gemini 的等待时刻选择一种节奏。",
-  "version": "1.0.0",
-  "permissions": ["storage"],
-  "action": {"default_popup":"popup.html","default_title":"Wait Knit · 跟随回答"},
-  "content_scripts": [{
-    "matches": ["https://chatgpt.com/*", "https://gemini.google.com/*"],
-    "js": ["placement.js", "scene.js", "outdoors.js", "volcano.js", "knit.js", "content.js"],
-    "run_at": "document_idle"
-  }]
+  "description": "Watch yarn knit, sparks fly or flowers bloom while ChatGPT, Gemini and Claude reply. Move the scene or choose a yarn color.",
+  "version": "1.1.0",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Wait Knit",
+    "default_icon": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "placement.js",
+        "scene.js",
+        "outdoors.js",
+        "volcano.js",
+        "knit.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "128": "icon.png"
+  }
 }

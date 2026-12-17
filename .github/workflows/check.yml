@@ -1,0 +1,59 @@
+name: Check and package
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test --test-concurrency=1 test.mjs gallery.test.mjs placement.test.mjs
+      - name: Package and verify the extension
+        run: |
+          version=$(node -p "require('./extension/manifest.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          mkdir build
+          cd extension
+          zip -X -q "../build/wait-knit-$version.zip" *.js *.json *.html *.css *.png
+          cd ..
+          unzip -q "build/wait-knit-$version.zip" -d build/extension
+          diff -qr extension build/extension
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: ./node_modules/.bin/playwright install chromium --no-shell
+      - run: node smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wait-knit
+          path: build/*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-previews
+          path: build/screens/*.png
+          if-no-files-found: error
+  release:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wait-knit
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" wait-knit-*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "Wait Knit $GITHUB_REF_NAME" --notes "Unwind, Spark and Bloom for ChatGPT, Gemini and Claude. Open Preview scenes to try all three offline. Unzip the attached extension and load its folder in Chrome or Edge."

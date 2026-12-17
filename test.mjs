@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext, Script } from 'node:vm';
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 test('popup switches to a saved eruption and requests a preview on click',async()=>{
@@ -27,9 +27,14 @@ test('popup switches to a saved eruption and requests a preview on click',async(
   assert.equal(sent.knit.mode,'knit');
   assert.equal(stored.seconds,0);
   assert.equal(stored.version,3);
-  for(const id of ['dance','meadow','sail']){
-    await elements[id].onclick();
-    assert.equal(sent.knit.mode,id);
+  await elements.meadow.onclick();
+  assert.equal(sent.knit.mode,'meadow');
+  assert.doesNotMatch(elements.palette.innerHTML,/id="(swim|sail)"/);
+  for(const mode of ['swim','sail','dance']){
+    stored={mode,version:3};
+    let restored;
+    env.mountPalette(false,value=>{restored=value.mode});
+    assert.equal(restored,'meadow');
   }
 });
 test('extension follows generation and keeps timed previews independent',()=>{
@@ -121,9 +126,43 @@ test('extension follows generation and keeps timed previews independent',()=>{
   hidden=false;update();send('play');generating=false;update();assert.equal(visible,false);
   message({waitKnit:'status'},null,r=>assert.equal(r.active,false));
 });
+for(const [hostname,selector] of [
+  ['chatgpt.com','[data-testid="stop-button"]'],
+  ['gemini.google.com','[data-test-id="stop-button"]'],
+  ['claude.ai','[data-testid="stop-response-button"]']
+])test(hostname+' stop control starts and stops the overlay',()=>{
+  let present=true,visible=false,refresh;
+  const stub=()=>({style:{},setAttribute(){},append(){},attachShadow:stub,remove(){visible=false},querySelectorAll:()=>[]});
+  const button={closest:()=>null,matches:()=>false,getBoundingClientRect:()=>({width:26,height:26})};
+  const document={documentElement:stub(),createElement:stub,createElementNS:stub,addEventListener(){},
+    querySelector:()=>null,querySelectorAll:query=>present&&query.includes(selector)?[button]:[]};
+  const env={document,location:{hostname},window:{addEventListener(){}},innerWidth:900,innerHeight:700,
+    getComputedStyle:()=>({visibility:'visible'}),matchMedia:()=>({matches:false}),
+    MutationObserver:class {observe(){}},clearTimeout(){},
+    chrome:{runtime:{onMessage:{addListener(){}}},storage:{local:{get(){}},onChanged:{addListener(){}}}},
+    mountKnit:()=>({color(){},mode(){},start(){visible=true},destroy(){visible=false}})};
+  env.MutationObserver=class {constructor(fn){refresh=fn}observe(){}};
+  env.setTimeout=fn=>fn();
+  runInNewContext(read('extension/placement.js')+'\n'+read('extension/content.js'),env);
+  assert.ok(visible);
+  present=false;refresh();assert.equal(visible,false);
+});
+test('extension text is English and all three scene labels match',()=>{
+  for(const file of readdirSync(new URL('extension/',import.meta.url))){
+    if(/\.(js|css|html|json)$/.test(file))assert.doesNotMatch(read('extension/'+file),/\p{Script=Han}/u,file);
+  }
+  for(const name of ['Unwind','Spark','Bloom']){
+    assert.ok(read('extension/palette.js').includes('>'+name+'<'));
+    assert.ok(read('extension/gallery.js').includes("'"+name+"'"));
+  }
+});
 test('manifest and every popup dependency resolve from the extension root',()=>{
   const manifest=JSON.parse(read('extension/manifest.json'));
-  assert.deepEqual(manifest.content_scripts[0].matches,['https://chatgpt.com/*','https://gemini.google.com/*']);
+  assert.deepEqual(manifest.content_scripts[0].matches,['https://chatgpt.com/*','https://gemini.google.com/*','https://claude.ai/*']);
+  assert.deepEqual(manifest.permissions,['storage']);
+  const icon=readFileSync(new URL('extension/'+manifest.icons[128],import.meta.url));
+  assert.equal(icon.readUInt32BE(16),128);
+  assert.equal(icon.readUInt32BE(20),128);
   const popup=read('extension/'+manifest.action.default_popup);
   const files=new Set([...manifest.content_scripts[0].js,...Array.from(popup.matchAll(/(?:src|href)="([^"]+)"/g),m=>m[1])]);
   for(const file of files){
@@ -132,7 +171,7 @@ test('manifest and every popup dependency resolve from the extension root',()=>{
     assert.doesNotMatch(source,/\/Users\/|\bfetch\(/);
   }
 });
-test('all three new transparent painters produce motion',()=>{
+test('meadow produces motion',()=>{
   const env={matchMedia:()=>({matches:false})};
   runInNewContext(read('extension/outdoors.js'),env);
   for(const paint of Object.values(env.outdoors)){

@@ -15,6 +15,7 @@
   font:13px system-ui,sans-serif; box-shadow:0 8px 32px #19181013;
 }
 body.popup { margin:0; width:294px }
+.gallery-link { display:block; margin:14px 16px 0; text-align:right; color:#406344; font:13px system-ui; text-underline-offset:3px }
 .popup #palette { width:100%; max-height:none; border:none; box-shadow:none }
 #palette header,.chips,.times { display:flex; align-items:center; gap:8px }
 #sample { width:24px; height:24px }

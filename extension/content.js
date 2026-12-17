@@ -1,21 +1,23 @@
 (() => {
   'use strict';
+  const claude=location.hostname==='claude.ai';
   const stopSelectors = [
+    ...(claude?['button[data-testid="stop-response-button"]','button[aria-label^="Stop Response" i]','button[aria-label^="\u505c\u6b62\u54cd\u5e94"]']:[]),
     'button[data-testid="stop-button"]', 'button.stop-button','button.stop-response-button',
     'button[aria-label^="Stop generating response" i]','button[aria-label^="Stop responding" i]',
-    'button[aria-label^="Stop streaming" i]','button[aria-label^="停止输出"]',
-    'button[aria-label^="停止回应"]','button[aria-label^="停止回复"]',
-    'button[aria-label^="停止產生"]','button[aria-label^="停止回應"]',
+    'button[aria-label^="Stop streaming" i]','button[aria-label^="\u505c\u6b62\u8f93\u51fa"]',
+    'button[aria-label^="\u505c\u6b62\u56de\u5e94"]','button[aria-label^="\u505c\u6b62\u56de\u590d"]',
+    'button[aria-label^="\u505c\u6b62\u7522\u751f"]','button[aria-label^="\u505c\u6b62\u56de\u61c9"]',
     'button[aria-label^="Stop generating" i]', 'button[aria-label^="Stop response" i]',
-    'button[aria-label^="停止生成"]','button[aria-label^="停止回答"]',
-    'button[data-test-id="stop-button"]', 'button[aria-label^="停止回覆"]'
+    'button[aria-label^="\u505c\u6b62\u751f\u6210"]','button[aria-label^="\u505c\u6b62\u56de\u7b54"]',
+    'button[data-test-id="stop-button"]', 'button[aria-label^="\u505c\u6b62\u56de\u8986"]'
   ].join(',');
-  const genericStop='button[aria-label="Stop" i],button[aria-label="停止"]';
+  const genericStop='button[aria-label="Stop" i],button[aria-label="\u505c\u6b62"]';
   function findStop(){
     for(const button of document.querySelectorAll(stopSelectors+','+genericStop)){
       if(button.closest('[hidden],[aria-hidden="true"],[inert]'))continue;
       if(button.matches(genericStop)&&!button.matches(stopSelectors)&&
-        !button.closest('form,input-area,.input-area-container,.text-input-field,[data-type="unified-composer"]'))continue;
+        !button.closest('form,input-area,.input-area-container,.text-input-field,[data-type="unified-composer"],[data-testid="chat-input"],[data-testid="chat-input-container"],fieldset'))continue;
       const rect=button.getBoundingClientRect();
       if(!rect.width||!rect.height)continue;
       const style=getComputedStyle(button);
@@ -43,9 +45,11 @@
   function measure(){
     const width=innerWidth,height=innerHeight;
     const w=Math.min(mode==='knit'?244:260,width*.7,height*.8),h=w*(mode==='knit'?484:360)/1010;
-    const input=document.querySelector('#prompt-textarea,rich-textarea [contenteditable="true"],textarea[data-testid="prompt-textarea"],.ql-editor[contenteditable="true"]');
+    const input=document.querySelector(claude?
+      '[data-testid="chat-input"][contenteditable="true"],.ProseMirror[contenteditable="true"],div[contenteditable="true"][role="textbox"]':
+      '#prompt-textarea,rich-textarea [contenteditable="true"],textarea[data-testid="prompt-textarea"],.ql-editor[contenteditable="true"]');
     let box=null;
-    const frame=input?.closest('[data-type="unified-composer"],.input-area-container,.text-input-field,form')||input;
+    const frame=input?.closest('[data-type="unified-composer"],.input-area-container,.text-input-field,[data-testid="chat-input-container"],fieldset,form')||input;
     if(frame){
       const r=frame.getBoundingClientRect();
       if(r.width>=w&&r.top>=h&&r.top<height&&r.height<height*.65)
@@ -123,7 +127,7 @@
       if(grip.hasAttribute('data-mountain')){
         grip.setAttribute('pointer-events','fill');
         const title=document.createElementNS(overlay.namespaceURI,'title');
-        title.textContent='拖动火山';
+        title.textContent='Drag to move';
         grip.appendChild(title);
       }
       grip.style.cssText='touch-action:none;cursor:grab;user-select:none';
@@ -157,7 +161,8 @@
   function settings(value){
     if(!value) return;
     if(/^#[0-9a-f]{6}$/i.test(value.color)) color=value.color;
-    mode=value.version===3&&['knit','dance','meadow','sail'].includes(value.mode)?value.mode:'volcano';
+    const selected=['dance','swim','sail'].includes(value.mode)?'meadow':value.mode;
+    mode=value.version===3&&['knit','meadow'].includes(selected)?selected:'volcano';
     if(loom){
       loom.color(color);
       loom.mode(mode);
@@ -214,7 +219,7 @@
       if(edit){
         const grip=document.createElement('div');
         grip.style.cssText='position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab;outline:1px dashed #669481;outline-offset:-1px;user-select:none';
-        grip.title='拖动后松开保存';
+        grip.title='Drag and release to save';
         root.append(grip);
         makeDraggable(grip);
       }

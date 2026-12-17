@@ -6,10 +6,10 @@ async function playInTab(action){
     const {knit}=await chrome.storage.local.get('knit');
     const result=await chrome.tabs.sendMessage(tab.id,{waitKnit:action,knit});
     if(!result?.ok) throw Error();
-    if(action==='restore') status.textContent='已恢复默认位置';
+    if(action==='restore') status.textContent='Position reset';
     else window.close();
   }catch{
-    status.textContent='请在 ChatGPT 或 Gemini 网页刷新后重试';
+    status.textContent='Refresh ChatGPT, Gemini or Claude and try again.';
   }
 }
 document.getElementById('placement').onclick=event=>{

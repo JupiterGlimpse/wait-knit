@@ -1,7 +1,8 @@
-// Three studies in motion, drawn in the shared transparent 1010 x 360 plane.
+// Meadow, drawn in the shared transparent 1010 x 360 plane.
 globalThis.outdoors=(()=>{
-  const {sin,cos,PI,max}=Math;
-  const accents=['#ba4e34','#43756c','#df9636','#425e87','#9b4d5b'];
+  const {sin,cos,PI,max,min}=Math;
+  const accents=['#f38369','#64afe0','#ffbf52'];
+  const ease=v=>{const x=max(0,min(1,v));return x*x*(3-2*x)};
   function tools({c,oval}){
     const ink=matchMedia('(prefers-color-scheme: dark)').matches?'#c6ccd3':'#2d343a';
     function line(color,size,...points){
@@ -9,60 +10,82 @@ globalThis.outdoors=(()=>{
       for(const p of points)c.lineTo(...p);
       c.strokeStyle=color;c.lineCap='round';c.lineJoin='round';c.lineWidth=size;c.stroke();
     }
-    function shape(color,...points){
-      c.beginPath();
-      for(const p of points)c.lineTo(...p);
-      c.closePath();c.fillStyle=color;c.fill();
-    }
     function head(x,y,i){
-      const tone=['#ba7955','#ddab89','#a96541','#d79060','#a66747'][i];
+      const tone=['#ad8069','#c2967c','#96715f'][i];
       oval(c,x,y,13,16,tone);
       oval(c,x-2,y-7,15,11,'#343332',-.23);
       if(i%2)oval(c,x-12,y-18,8,8,'#343332');
     }
-    return {ink,line,shape,head};
-  }
-  function dance(env){
-    const {c,oval}=env,{ink,line,head}=tools(env);
-    return {reset(){},draw(t){
-      for(let i=0;i<5;i++){
-        const phase=t*PI*1.6-.63*i, sway=sin(phase);
-        const beat=max(0,cos(2*phase));
-        const x=170+168*i,y=312-13*(i%2);
-        oval(c,x,y+8,58,5,'#84878538');
-        c.save();c.translate(x,y);
-        const pelvis=[13*sway,-83-12*beat];
-        const shoulder=[pelvis[0]+12*sway,-143-12*beat];
-        for(const side of [-1,1]){
-          const kick=max(0,side*sway)**3;
-          const knee=[side*(22+20*kick)+13*sway,-45-26*kick];
-          const ankle=[side*(34+37*kick),-7-41*kick];
-          line(ink,18,pelvis,knee,ankle);
-          line(ink,11,ankle,[ankle[0]+side*14,ankle[1]+3]);
-          const reach=sin(phase+side*1.2);
-          const elbow=[shoulder[0]+side*32,shoulder[1]+9-31*reach];
-          const wrist=[elbow[0]+side*(18+9*cos(phase)),elbow[1]-27-19*reach];
-          line(accents[i],15,shoulder,elbow,wrist);
-          oval(c,...wrist,8,8,'#bc825b');
-        }
-        line(accents[i],41,shoulder,pelvis);
-        head(shoulder[0]+4*sway,shoulder[1]-34,i);
-        c.restore();
-      }
-    }};
+    return {ink,line,head};
   }
   function meadow(env){
     const {c,base,rand,oval}=env,{ink,line,head}=tools(env);
-    oval(base,500,291,411,41,'#95a277');
+    oval(base,500,291,411,41,'#bde298');
     for(let j=0;j<460;j++){
       const u=rand()*2-1,y=291+(rand()-.5)*70*(1-u*u);
-      oval(base,500+u*397,y,rand()*12+2,1.7,rand()<.5?'#5f7e60aa':'#d6d391bb');
+      oval(base,500+u*397,y,rand()*12+2,1.7,rand()<.5?'#6bb476aa':'#edf5acbb');
+    }
+    const cream='#fffaf0',yellow='#ffe180';
+    const cosmos=[yellow,5,.47],daisy=[cream,9,.24];
+    const flax=[cream,5,.43],buttercup=[yellow,6,.39];
+    // Root, height, sideways reach, flower radius, start time and variety.
+    const flowers=[
+      [138,290,87,-29,17,.3,buttercup], [148,294,58,5,14,1.3,cosmos],
+      [127,297,34,-32,10,3.7,flax], [172,301,39,10,12,0,daisy],
+      [217,303,96,13,17,2.4,flax], [223,306,54,22,13,.4,buttercup],
+      [212,308,35,-9,9,4.6,daisy],
+      [395,311,51,9,13,.1,flax], [430,316,115,-11,20,1.6,cosmos],
+      [448,316,77,-1,13,3.3,buttercup], [442,321,37,-10,11,.6,daisy],
+      [579,324,38,4,12,2.8,cosmos], [604,319,65,-5,15,0,buttercup],
+      [615,321,33,13,9,5.1,daisy],
+      [794,297,151,-20,19,.8,flax], [824,293,194,-4,24,.1,cosmos],
+      [853,290,136,24,21,2.2,buttercup], [877,292,83,39,16,4.7,cosmos],
+      [781,302,80,-26,15,3.8,cosmos], [802,308,103,16,16,1.1,buttercup],
+      [841,306,81,18,18,3.2,flax], [880,300,47,13,12,.2,daisy],
+      [791,312,47,-9,14,.5,daisy], [830,310,43,7,12,5.6,cosmos]
+    ];
+    function sprout(t,x,y,h,tilt,r,delay,[petal,count,width]){
+      const age=t-delay;
+      if(age<=0)return;
+      const duration=.62+h*.013;
+      const grown=ease(age/duration);
+      const wind=sin(t*2+x*.012);
+      const bend=tilt+h*.046*wind;
+      const bow=sin(x)*min(15,h*.12);
+      const stem=u=>x+bend*u*u+bow*4*u*(1-u);
+      const tip=stem(grown),top=y-h*grown;
+      c.beginPath();c.moveTo(x,y);
+      c.quadraticCurveTo(x+2*bow*grown,y-h*grown/2,tip,top);
+      c.strokeStyle='#439e72';c.lineWidth=h>100?4:3;c.stroke();
+      // Unfurl tapered leaves from alternating sides of the curved stem.
+      for(let n=0;n<(h>100?4:2);n++){
+        const u=.16+n*.16, side=(n+x)%2?1:-1;
+        const k=ease((grown-u)*4);
+        if(!k)break;
+        const a=stem(u),b=y-h*u;
+        const length=min(35,h*.37)*(1-n*.1)*k;
+        const dx=side*length,dy=-length*(1.25-.56*k+.12*wind);
+        c.beginPath();c.moveTo(a,b);
+        c.quadraticCurveTo(a+.12*dx,b+dy*1.18,a+dx,b+dy);
+        c.quadraticCurveTo(a+.81*dx,b+.04*dy,a,b);
+        c.fillStyle=side>0?'#8ace5d':'#4bb589';c.fill();
+      }
+      const bloom=ease((age-duration*.78)/.76);
+      if(bloom){
+        const size=r*bloom;
+        for(let j=0;j<count;j++){
+          const z=j*2*PI/count+x+.1*wind;
+          oval(c,tip+.54*size*cos(z),top+.54*size*sin(z),
+            .53*size,width*size,petal,z);
+        }
+        oval(c,tip,top,.32*size,.32*size,'#ed9833');
+      }
     }
     return {reset(){},draw(t){
       const breeze=sin(t*2);
       for(let j=0;j<95;j++){
         const x=120+j*8;
-        line('#738861',2,[x,296],[x+6*breeze,276+13*cos(j*13)]);
+        line('#80bf69',2,[x,296],[x+6*breeze,276+13*cos(j*13)]);
       }
       const turn=t/2;
       for(let i=0;i<3;i++){
@@ -75,7 +98,7 @@ globalThis.outdoors=(()=>{
         line(accents[i],15,[lean-8,-60],[-23,-39],[-45,0]);
         const wrist=[69,-37-talk*(36+11*sin(8*t))];
         line(accents[i],15,[lean,-62],[34,-36],wrist);
-        oval(c,...wrist,8,7,'#b47654');
+        oval(c,...wrist,8,7,'#ac806a');
         head(lean+4,-99+3*cos(4*t)*talk,i);
         c.restore();
       }
@@ -84,33 +107,10 @@ globalThis.outdoors=(()=>{
       line('#786048',7,[188,206],[152,157]);
       for(let i=0;i<18;i++){
         const x=187+48*sin(i*9)+6*breeze;
-        oval(c,x,124+40*cos(i*13),46,39,['#587463','#758855','#91a269'][i%3],.4);
+        oval(c,x,124+40*cos(i*13),46,39,['#58ad80','#85cb79','#afdf78'][i%3],.4);
       }
+      for(const flower of flowers)sprout(t,...flower);
     }};
   }
-  function sail(env){
-    const {c}=env,{line,shape}=tools(env);
-    return {reset(){},draw(t){
-      const wave=(x,n)=>253+n*14+9*sin(.031*x-t*2+n*.6)+5*cos(.014*x+t);
-      function water(row){
-        const pts=[];
-        for(let x=99+row*18;x<924-row*23;x+=6)pts.push([x,wave(x,row)]);
-        line(['#68a7b9','#408f9f','#39728b','#82b6c0'][row],5,...pts);
-      }
-      water(0);water(1);
-      const x=513+142*sin(t*.39);
-      c.save();c.translate(x,wave(x,1));
-      c.rotate(Math.atan2(wave(x+48,1)-wave(x-48,1),96));
-      const puff=sin(t*2)*6;
-      line('#445361',5,[0,0],[0,-218]);
-      shape('#bf4c34',[-7,-205],[-68+puff,-95],[-115,-28],[-9,-28]);
-      shape('#efc280',[9,-181],[94+puff,-32],[9,-34]);
-      shape('#dc673e',[0,-219],[-47,-214+puff],[0,-202]);
-      shape('#314e62',[-111,-17],[119,-17],[78,10],[-76,10]);
-      line('#df9c63',5,[-108,-18],[116,-18]);
-      c.restore();
-      water(2);water(3);
-    }};
-  }
-  return {dance,meadow,sail};
+  return {meadow};
 })();

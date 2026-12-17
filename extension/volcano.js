@@ -42,7 +42,7 @@ globalThis.paintVolcano=function({c,base,rand,gradient,oval,target}){
   }));
   const mist=Array.from({length:46},()=>[rand(),rand()*95-47,rand()*60+18]);
   let now=0,epoch=0;
-  target(453,182,84,33,'再次喷发',()=>{epoch=now});
+  target(453,182,84,33,'Erupt again',()=>{epoch=now});
   function glow(x,y,r,color){
     const g=c.createRadialGradient(x,y,0,x,y,r);
     g.addColorStop(0,color);g.addColorStop(1,'rgba(126,28,6,0)');
