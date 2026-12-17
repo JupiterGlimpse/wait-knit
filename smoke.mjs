@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdirSync,realpathSync} from 'node:fs';
 import {chromium} from 'playwright';
+import {PNG} from 'pngjs';
 
 const dir=realpathSync('build/extension');
 // Chromium derives the unpacked extension ID from its absolute path on Linux.
@@ -43,12 +44,21 @@ try{
   await page.goto('chrome-extension://'+id+'/gallery.html');
   mkdirSync('build/screens',{recursive:true});
   await page.locator('#playing').uncheck();
+  const checkArt=async()=>{
+    const {data,width,height}=PNG.sync.read(await page.locator('#art').screenshot());
+    let ink=0;
+    for(let i=0;i<data.length;i+=4){
+      if(Math.min(data[i],data[i+1],data[i+2])<210)ink++;
+    }
+    assert.ok(ink>width*height*.002,'Empty preview');
+  };
   for(const mode of ['knit','volcano','meadow']){
     await page.locator('button[data-mode="'+mode+'"]').click();
     await page.locator('#art[data-mode="'+mode+'"]').waitFor({state:'visible'});
     await page.locator('#size').selectOption(mode==='knit'?'chat':'large');
     assert.ok(await page.locator('#art').evaluate(el=>el.offsetHeight>50));
     await page.mouse.move(0,0);
+    await checkArt();
     await page.screenshot({path:'build/screens/'+mode+'.png'});
   }
   await page.locator('#size').selectOption('chat');
@@ -56,6 +66,13 @@ try{
   assert.ok(await page.locator('#art').isHidden());
   await page.locator('#stop').click();
   assert.ok(await page.locator('#art').isVisible());
+  await page.setViewportSize({width:390,height:844});
+  for(const mode of ['knit','volcano','meadow']){
+    await page.locator('button[data-mode="'+mode+'"]').click();
+    await page.locator('#art[data-mode="'+mode+'"]').waitFor({state:'visible'});
+    await checkArt();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
   assert.deepEqual(errors,[]);
 }finally{
   await context.close();
