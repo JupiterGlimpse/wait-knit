@@ -5,7 +5,6 @@ const heroScene = mountKnit(heroArt);
 const sceneButtons = [...document.getElementById('scenes').querySelectorAll('button')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const stillTimes = {knit: 14, volcano: .83, meadow: 8};
-const previewDuration = 4500;
 const command = document.getElementById('agent-command');
 const copy = document.getElementById('copy-command');
 const note = document.getElementById('copy-note');
@@ -66,7 +65,6 @@ const chinesePrompt = '请帮我试用 Wait Knit。打开 https://github.com/Jup
 const languageKey = 'agents-at-work-language';
 let activeScene = sceneButtons[0];
 let language = 'en';
-let previewTimer;
 
 function updatePreviewLabels() {
   const {previewLabel, erupt} = messages[language];
@@ -92,17 +90,13 @@ function setLanguage(next) {
 }
 
 function setScene(button) {
-  clearTimeout(previewTimer);
   activeScene = button;
   const {scene} = button.dataset;
   const isKnitting = scene === 'knit';
   heroArt.setAttribute('viewBox', isKnitting ? '0 90 1010 484' : '0 214 1010 360');
   heroScene.mode(scene);
-  const animate = !reducedMotion.matches;
-  const start = animate && scene === 'meadow' ? 0 : stillTimes[scene];
-  heroScene.start(start);
-  if (animate) previewTimer = setTimeout(() => heroScene.pause(), previewDuration);
-  else heroScene.pause();
+  const start = scene === 'meadow' ? 0 : stillTimes[scene];
+  heroScene.start(start, true);
   for (const item of sceneButtons) item.setAttribute('aria-pressed', item === button);
   updatePreviewLabels();
 }
@@ -117,12 +111,6 @@ for (const button of languageButtons) {
 for (const button of sceneButtons) {
   button.addEventListener('click', () => setScene(button));
 }
-
-reducedMotion.addEventListener('change', () => {
-  if (!reducedMotion.matches) return;
-  clearTimeout(previewTimer);
-  heroScene.pause();
-});
 
 setScene(sceneButtons[0]);
 let preferredLanguage;

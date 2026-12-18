@@ -27,7 +27,7 @@ test('landing page offers both languages, the release and all three scenes', () 
   assert.doesNotMatch(page, /id="playback"|>Pause<|>暂停</);
 });
 
-test('the preview and agent prompt switch languages while the scene runs briefly', async () => {
+test('the preview and agent prompt switch languages while the scene keeps running', async () => {
   const makeNode = () => ({
     children: [],
     setAttribute(name, value) { this[name] = String(value); },
@@ -68,10 +68,8 @@ test('the preview and agent prompt switch languages while the scene runs briefly
   });
   const scripts = [...page.matchAll(/<script src="([^"]+)"/g)].map(([,src]) => read(src));
   const frames = new Set();
-  const timers = new Map();
   const motion = {matches: true, addEventListener(event, callback) { this.callback = callback; }, removeEventListener() {}};
   let nextFrame = 0;
-  let nextTimer = 0;
   const stored = new Map([['agents-at-work-language', 'zh-CN']]);
   runInNewContext(scripts.join('\n'), {
     localStorage: {
@@ -103,13 +101,6 @@ test('the preview and agent prompt switch languages while the scene runs briefly
       removeEventListener() {}
     },
     matchMedia: query => query.includes('reduced-motion') ? motion : {matches: false},
-    setTimeout(callback, duration) {
-      assert.ok(duration > 0 && duration <= 5000);
-      const id = ++nextTimer;
-      timers.set(id, () => { timers.delete(id); callback(); });
-      return id;
-    },
-    clearTimeout(id) { timers.delete(id); },
     requestAnimationFrame() { frames.add(++nextFrame); return nextFrame; },
     cancelAnimationFrame(id) { frames.delete(id); }
   });
@@ -119,23 +110,17 @@ test('the preview and agent prompt switch languages while the scene runs briefly
   languageButtons[1].click();
   assert.equal(root.lang, 'en');
   assert.equal(stored.get('agents-at-work-language'), 'en');
-  assert.equal(frames.size, 0);
-  assert.equal(timers.size, 0);
+  assert.equal(frames.size, 1);
   for (const scene of scenes.slice(1)) {
     scene.click();
     assert.equal(nodes['hero-art']['aria-label'], scene.textContent + ' preview');
     assert.equal(nodes['hero-art'].children.length, 2);
     assert.equal(scenes.filter(button => button['aria-pressed'] === 'true').length, 1);
     assert.equal(scene['aria-pressed'], 'true');
-    assert.equal(frames.size, 0);
+    assert.equal(frames.size, 1);
   }
-  motion.matches = false;
   scenes[1].click();
-  const previousTimer = [...timers.keys()][0];
-  scenes[2].click();
   assert.equal(frames.size, 1);
-  assert.equal(timers.size, 1);
-  assert.equal(timers.has(previousTimer), false);
   languageButtons[0].click();
   assert.equal(root.lang, 'zh-CN');
   assert.equal(languageButtons[0]['aria-pressed'], 'true');
@@ -144,23 +129,16 @@ test('the preview and agent prompt switch languages while the scene runs briefly
   assert.equal(translated.download.textContent, '下载 ZIP');
   assert.equal(translated.loadUnpacked.textContent, '加载已解压的扩展程序');
   assert.equal(labels[0]['aria-label'], '语言');
-  assert.equal(nodes['hero-art']['aria-label'], '草地预览');
+  assert.equal(nodes['hero-art']['aria-label'], '火山预览');
   assert.equal(frames.size, 1);
   await nodes['copy-command'].click();
   assert.match(copied, /^请帮我试用 Wait Knit/);
   assert.match(copied, /releases\/latest/);
   assert.match(nodes['copy-note'].textContent, /已复制/);
   languageButtons[1].click();
-  assert.equal(nodes['hero-art']['aria-label'], 'meadows preview');
-  timers.values().next().value();
-  assert.equal(frames.size, 0);
-  assert.equal(timers.size, 0);
+  assert.equal(nodes['hero-art']['aria-label'], 'volcano preview');
   scenes[2].click();
   assert.equal(frames.size, 1);
-  motion.matches = true;
-  motion.callback();
-  assert.equal(frames.size, 0);
-  assert.equal(timers.size, 0);
   await nodes['copy-command'].click();
   assert.equal(copied, prompt);
   assert.match(nodes['copy-note'].textContent, /Copied/);
