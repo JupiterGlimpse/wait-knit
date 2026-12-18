@@ -144,14 +144,14 @@ test('the preview and agent prompt switch languages while the scene runs briefly
   assert.equal(translated.download.textContent, '下载 ZIP');
   assert.equal(translated.loadUnpacked.textContent, '加载已解压的扩展程序');
   assert.equal(labels[0]['aria-label'], '语言');
-  assert.equal(nodes['hero-art']['aria-label'], '草地闲聊预览');
+  assert.equal(nodes['hero-art']['aria-label'], '草地预览');
   assert.equal(frames.size, 1);
   await nodes['copy-command'].click();
   assert.match(copied, /^请帮我试用 Wait Knit/);
   assert.match(copied, /releases\/latest/);
   assert.match(nodes['copy-note'].textContent, /已复制/);
   languageButtons[1].click();
-  assert.equal(nodes['hero-art']['aria-label'], 'Bloom preview');
+  assert.equal(nodes['hero-art']['aria-label'], 'meadows preview');
   timers.values().next().value();
   assert.equal(frames.size, 0);
   assert.equal(timers.size, 0);

@@ -27,9 +27,9 @@ const chinese = {
   projectDescription: 'ChatGPT、Gemini 或 Claude 思考时，动效会自动出现。',
   preview: '动效预览',
   scene: '场景',
-  knit: '慢慢想',
-  volcano: '灵光一闪',
-  meadow: '草地闲聊',
+  knit: 'vibe-weaving',
+  volcano: '火山',
+  meadow: '草地',
   setup: '安装浏览器扩展',
   copyPrompt: '复制 Agent 指令',
   download: '下载 ZIP',
@@ -62,7 +62,7 @@ const messages = {
     selected: '已选中指令，可以用浏览器的复制快捷键复制。'
   }
 };
-const chinesePrompt = '请帮我试用 Wait Knit。打开 https://github.com/JupiterGlimpse/wait-knit/releases/latest，下载官方 wait-knit ZIP，解压到一个可长期保留的文件夹，打开 gallery.html 让我体验三种动效。请帮我把该文件夹作为已解压的扩展程序加载到 Chrome 或 Edge。如果必须由我点击「加载已解压的扩展程序」，请打开扩展管理页并告诉我准确的文件夹路径。请保留浏览器的安装确认，不要读取或发送我的聊天内容。';
+const chinesePrompt = '请帮我试用 Wait Knit。打开 https://github.com/JupiterGlimpse/wait-knit/releases/latest，下载官方 wait-knit ZIP，解压到一个可长期保留的文件夹，打开 gallery.html 让我体验 vibe-weaving、火山和草地。请帮我把该文件夹作为已解压的扩展程序加载到 Chrome 或 Edge。如果必须由我点击「加载已解压的扩展程序」，请打开扩展管理页并告诉我准确的文件夹路径。请保留浏览器的安装确认，不要读取或发送我的聊天内容。';
 const languageKey = 'agents-at-work-language';
 let activeScene = sceneButtons[0];
 let language = 'en';
