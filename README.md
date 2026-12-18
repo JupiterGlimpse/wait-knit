@@ -1,5 +1,9 @@
 # Wait Knit
 
+The project site is available at [Agents at Work](https://jupiterglimpse.github.io/wait-knit/). GitHub Pages deploys the root `index.html` after each push to `main`.
+
+Wait Knit is the browser extension featured as Waiting Scenes on [Agents at Work](index.html). Use the site to preview the scenes, download the free ZIP, or copy a setup prompt for your agent.
+
 A tiny animation that runs while ChatGPT, Gemini or Claude is answering in your browser. When the stop button disappears, the animation goes with it.
 
 | Scene | What happens while you wait |
@@ -24,7 +28,7 @@ Wait Knit checks the site's stop control and measures the input area. It cannot 
 
 ## Testing
 
-Run `node --test test.mjs gallery.test.mjs placement.test.mjs` with Node.js 22+. These tests need no dependencies.
+Run `node --test test.mjs gallery.test.mjs placement.test.mjs site.test.mjs` with Node.js 22+. These tests need no dependencies.
 
 [GitHub Actions](https://github.com/JupiterGlimpse/wait-knit/actions/workflows/check.yml) also loads the packaged extension into Chromium. It uses simulated sites, checks start and stop behavior, verifies an unrelated page stays clear and captures the offline preview. No chat service is contacted. Use **Run workflow** on main to repeat the checks. Confirm compatibility on the live sites before a store submission.
 

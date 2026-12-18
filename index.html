@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta id="site-description" name="description" content="Open-source experiments that make working with AI agents more fun.">
+  <title>Agents at Work</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="language-switch" id="language-switch" role="group" aria-label="Language" data-i18n-label="language">
+        <button type="button" data-language="zh-CN" lang="zh-CN" aria-pressed="false">中文</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-language="en" lang="en" aria-pressed="true">English</button>
+      </div>
+      <h1 lang="en">Agents at Work</h1>
+      <p data-i18n="tagline">Open-source experiments that make working with AI agents more fun.</p>
+    </header>
+
+    <article class="project" aria-labelledby="waiting-scenes">
+      <p class="project-type" data-i18n="projectType">1.0 · Browser extension</p>
+      <h2 id="waiting-scenes" data-i18n="projectTitle">Waiting Scenes</h2>
+      <p class="project-description" data-i18n="projectDescription">An animation appears while ChatGPT, Gemini, or Claude is thinking.</p>
+
+      <section class="preview" aria-label="Preview" data-i18n-label="preview">
+        <div class="stage">
+          <svg id="hero-art" viewBox="0 90 1010 484" role="group" aria-label="Unwind preview">
+            <g id="thread" fill="none" stroke="#879d31" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <path id="fabric"/><path id="back"/>
+              <path id="right" stroke="none" fill="#41483b"/><path id="left" stroke="none" fill="#242d21"/>
+              <path id="front"/><path id="supply"/><path id="ball"/>
+            </g>
+            <g id="spinner" display="none"></g>
+          </svg>
+        </div>
+        <div class="scenes" id="scenes" role="group" aria-label="Scene" data-i18n-label="scene">
+          <button type="button" data-scene="knit" data-i18n="knit" aria-pressed="true">Unwind</button>
+          <button type="button" data-scene="volcano" data-i18n="volcano" aria-pressed="false">Spark</button>
+          <button type="button" data-scene="meadow" data-i18n="meadow" aria-pressed="false">Bloom</button>
+        </div>
+      </section>
+
+      <section class="setup" aria-label="Get the browser extension" data-i18n-label="setup">
+        <div class="install-actions">
+          <button class="button primary" id="copy-command" type="button" data-i18n="copyPrompt">Copy agent prompt</button>
+          <a class="button" data-i18n="download" href="https://github.com/JupiterGlimpse/wait-knit/releases/download/v1.1.0/wait-knit-1.1.0.zip">Download ZIP</a>
+        </div>
+        <p class="setup-note" data-i18n="setupNote">Paste the prompt into your agent, or install the ZIP in Chrome or Edge.</p>
+        <p id="copy-note" role="status"></p>
+
+        <details id="prompt-details">
+          <summary data-i18n="readPrompt">Read the prompt</summary>
+          <textarea id="agent-command" readonly aria-label="Agent setup prompt" data-i18n-label="prompt">Help me try Wait Knit from https://github.com/JupiterGlimpse/wait-knit/releases/latest. Download the official wait-knit ZIP, extract it to a folder I can keep, and open gallery.html so I can try the three scenes. Help me load the folder as an unpacked extension in Chrome or Edge. If the browser requires me to click Load unpacked, open the extensions page and give me the exact folder path. Keep the browser's installation prompts and leave my chats untouched.</textarea>
+        </details>
+        <details>
+          <summary data-i18n="manual">Manual installation</summary>
+          <ol>
+            <li data-i18n="extract">Extract the ZIP to a folder you plan to keep.</li>
+            <li><span data-i18n="open">Open</span> <code>chrome://extensions</code> <span data-i18n="or">or</span> <code>edge://extensions</code><span data-i18n="enableDeveloper"> and enable Developer mode.</span></li>
+            <li><span data-i18n="choose">Choose</span> <strong data-i18n="loadUnpacked">Load unpacked</strong><span data-i18n="selectFolder"> and select the folder containing</span> <code>manifest.json</code><span data-i18n="finishFolder">.</span></li>
+            <li data-i18n="refresh">Refresh your chat tab and select a scene in Wait Knit.</li>
+          </ol>
+        </details>
+      </section>
+    </article>
+
+    <footer>
+      <a href="https://github.com/JupiterGlimpse/wait-knit">GitHub</a>
+      <a href="https://github.com/JupiterGlimpse/wait-knit/blob/main/PRIVACY.md" data-i18n="privacy">Privacy</a>
+    </footer>
+  </main>
+
+  <script src="extension/scene.js" defer></script>
+  <script src="extension/volcano.js" defer></script>
+  <script src="extension/outdoors.js" defer></script>
+  <script src="extension/knit.js" defer></script>
+  <script src="site.js" defer></script>
+</body>
+</html>

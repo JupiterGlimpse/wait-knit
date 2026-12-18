@@ -1,0 +1,191 @@
+:root {
+  color-scheme: light;
+  --paper: #faf9f6;
+  --stage: #f1f0eb;
+  --ink: #262722;
+  --muted: #595b52;
+  --line: #d0d0c8;
+  --focus: #537023;
+  font: 16px/1.55 system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.page {
+  width: min(45rem, calc(100% - 48px));
+  margin-inline: auto;
+  padding-block: clamp(36px, 7vh, 80px) 32px;
+}
+
+.language-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.language-switch button {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.language-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(2.6rem, 8vw, 5.25rem)/1 Georgia, serif;
+  letter-spacing: -.065em;
+}
+
+.page > header p {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2.2vw, 1.125rem);
+}
+
+.project {
+  margin-top: clamp(36px, 6vw, 56px);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.project-type {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+.project h2 {
+  margin: 0;
+  font: 400 clamp(1.9rem, 4.5vw, 2.6rem)/1.15 Georgia, serif;
+  letter-spacing: -.04em;
+}
+
+:lang(zh-CN) .project h2 {
+  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+  letter-spacing: 0;
+}
+
+.project-description { margin: 8px 0 0; color: var(--muted); }
+.preview { margin-top: 24px; }
+
+.stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 2;
+  min-height: 140px;
+  padding: clamp(12px, 3vw, 24px);
+  border-radius: 12px;
+  background: var(--stage);
+}
+
+#hero-art {
+  display: block;
+  width: 100%;
+  max-width: 31rem;
+  aspect-ratio: 1010 / 484;
+  overflow: hidden;
+}
+
+.scenes,
+.install-actions,
+footer {
+  display: flex;
+  align-items: center;
+}
+
+.scenes {
+  gap: clamp(8px, 3vw, 24px);
+  margin-top: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.scenes button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.scenes button:hover { color: var(--ink); }
+.scenes button[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.setup { margin-top: 32px; }
+.install-actions { flex-wrap: wrap; gap: 8px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover { background: var(--stage); }
+.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.primary:hover { background: #42443b; }
+
+.setup-note, #copy-note, details {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.setup-note { margin: 8px 0 16px; }
+#copy-note { margin: 0 0 8px; }
+#copy-note:empty { margin: 0; }
+summary { display: list-item; width: fit-content; padding-block: 4px; cursor: pointer; }
+summary:hover { color: var(--ink); }
+ol { padding-inline-start: 1.5rem; }
+
+#agent-command {
+  display: block;
+  width: 100%;
+  min-height: 9rem;
+  margin: 4px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--stage);
+  font-size: .875rem;
+  resize: vertical;
+}
+
+footer {
+  gap: 16px;
+  margin-top: 40px;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+
+@media (max-width: 480px) {
+  .page { width: calc(100% - 32px); }
+  .stage { aspect-ratio: 2 / 1; }
+  .install-actions .button { flex: 1 1 auto; }
+}
