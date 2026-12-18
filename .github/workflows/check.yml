@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test --test-concurrency=1 test.mjs gallery.test.mjs placement.test.mjs
+      - run: node --test --test-concurrency=1 test.mjs gallery.test.mjs placement.test.mjs site.test.mjs
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1 fflate@0.8.2 pngjs@7.0.0
       - run: node package.mjs
       - run: node smoke.mjs
